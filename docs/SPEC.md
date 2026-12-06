@@ -5,9 +5,10 @@ A personal tool to track my job applications, and a portfolio project.
 One core loop: add an application -> update its status -> see what needs follow-up.
 
 ## Stack
-Next.js (App Router), React, JavaScript, PostgreSQL via `pg` (plain SQL),
-manual SQL migrations in db/migrations/, Docker for local Postgres.
-OPEN: Server Actions or API routes? (decide at slice 1)
+Next.js (App Router), React, JavaScript, plain CSS, PostgreSQL via `pg`
+(plain SQL), manual SQL migrations in db/migrations/, Docker Compose for
+local Postgres.
+OPEN: Server Actions or API routes? (decide at slice 2, first write)
 
 ## Data model (v1): `applications` table
 id, company*, role_title*, status* (applied | interview | offer | rejected),
