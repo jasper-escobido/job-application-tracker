@@ -1,0 +1,34 @@
+# Job Application Tracker — SPEC
+
+## Goal
+A personal tool to track my job applications, and a portfolio project.
+One core loop: add an application -> update its status -> see what needs follow-up.
+
+## Stack
+Next.js (App Router), React, JavaScript, PostgreSQL via `pg` (plain SQL),
+manual SQL migrations in db/migrations/, Docker for local Postgres.
+OPEN: Server Actions or API routes? (decide at slice 1)
+
+## Data model (v1): `applications` table
+id, company*, role_title*, status* (applied | interview | offer | rejected),
+date_applied* (user-editable, defaults to today), follow_up_date,
+job_link, job_description, notes, created_at
+(* = required)
+
+## MVP slices (build in order, each must work end to end)
+1. Local Postgres + table + list page showing applications
+2. Add application form (with validation)
+3. Edit and delete
+4. Status changes + overdue follow-up highlight
+5. Filter and sort
+6. Simple stats page
+7. Auth (adds user_id to applications)
+
+## Not now
+Email integration, browser extension, AI features, calendar sync,
+team sharing, structured requirements/skill matching, status history.
+
+## Rules
+- Validation: required fields, status must be one of four values,
+  date_applied cannot be in the future.
+- Dates are sent explicitly by the form, not left to the DB default.
