@@ -16,6 +16,10 @@ test code (prints raw rows as JSON). No real UI yet.
 - `pg` installed; lib/db.js exports one shared Pool (cached on globalThis)
 - Temporary page in app/page.js read a test row from the DB
 
+## Start / stop routine
+Start: `docker compose up -d`, then `npm run dev` (http://localhost:3000)
+Stop: Ctrl+C for the dev server; `docker compose stop` (data is kept)
+
 ## Next (slice 1, remaining)
 1. Turn the list page behavior (below) into pseudo code
 2. Build the real list page, replacing the temporary code in app/page.js

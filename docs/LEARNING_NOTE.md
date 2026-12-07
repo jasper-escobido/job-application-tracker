@@ -28,6 +28,9 @@ Format: concept — what it is — why it matters here — gotcha (if any)
 - **docker-compose.yml** — a long `docker run` saved as a file in the repo.
 - **Gotcha:** POSTGRES_* vars apply only when the volume is first created.
   `down` keeps data; `down -v` deletes it.
+- **Changing compose** — `up -d` recreates the container, volume kept.
+  Patch updates: `pull` then `up -d`. Major Postgres versions can't read an
+  old volume: dump/restore, or wipe if there is no data.
 
 ## Secrets & config
 - **.env vs .env.example** — .env holds real credentials and is gitignored;
@@ -53,6 +56,22 @@ Format: concept — what it is — why it matters here — gotcha (if any)
   directly. The browser never sees DATABASE_URL.
 - **Gotcha:** pg turns DATE columns into JS Date objects; JSON conversion uses
   UTC, so the day can appear shifted in some timezones.
+- **Pool size** — pg's Pool defaults to max 10 connections; Postgres allows 100
+  by default. Each app instance has its own pool.
+- **Pool vs Client** — Pool for web apps; Client (one connection) for scripts.
+- **lib/db.js is a convention** — the point is one shared pool, not the filename.
+- **Parameterized queries** — use $1, $2 with a values array; never paste user
+  input into SQL strings (SQL injection).
+- **async/await** — pool.query returns a Promise; await waits for it.
+  `const { rows } = ...` destructures the rows property.
+- **Server-only** — lib/db.js is imported only from server code, never from a
+  'use client' component.
+  - **Pool = reuse + cap** — reuses connections (skips slow setup) and caps them
+  (default 10). When all are busy, queries wait in line instead of failing.
+- **Why $1 works** — SQL and values are sent separately, so a value is only
+  ever data. It also fixes innocent input like O'Reilly, not just attacks.
+- **Limit of $1** — values only, not table/column names or ASC/DESC. For those
+  (e.g., sorting), check the input against an allowed list.
 
 ## Terminal commands
 - docker compose up -d / ps / logs / exec db psql -U -d -c / down (-v)
