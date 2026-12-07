@@ -15,15 +15,22 @@ test code (prints raw rows as JSON). No real UI yet.
 - Migration 001 applied; applications table verified; CHECK constraint tested
 - `pg` installed; lib/db.js exports one shared Pool (cached on globalThis)
 - Temporary page in app/page.js read a test row from the DB
+- lib/db.js exports one shared Pool
+- List page loads in the browser: company, role, status, date applied,
+  follow-up date; newest first (date_applied, then created_at)
+- `npm run build` passes; `/` is dynamic (ƒ)
+
+Not yet tested: empty state ("No applications yet").
+The database holds test rows.
 
 ## Start / stop routine
 Start: `docker compose up -d`, then `npm run dev` (http://localhost:3000)
 Stop: Ctrl+C for the dev server; `docker compose stop` (data is kept)
 
-## Next (slice 1, remaining)
-1. Turn the list page behavior (below) into pseudo code
-2. Build the real list page, replacing the temporary code in app/page.js
-3. Handle how DATE values display (see gotcha in LEARNING_NOTE)
+## Next (slice 2)
+1. Decide: Server Actions or API routes
+2. Plan the form fields and validation (rules in SPEC)
+3. Build the form and save to the database
 
 ## List page behavior (draft, confirm next session)
 - Shows every application, one per row or card

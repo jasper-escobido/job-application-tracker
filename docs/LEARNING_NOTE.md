@@ -54,7 +54,9 @@ Format: concept — what it is — why it matters here — gotcha (if any)
   exactly. A misspelled option key is silently ignored.
 - **Server Component** — runs only on the server, so it can query the DB
   directly. The browser never sees DATABASE_URL.
-- **Gotcha:** pg turns DATE columns into JS Date objects; JSON conversion uses
+- **Gotcha:** - **DATE display** — pg turns DATE columns into JS Date objects, which can
+  shift a day across timezones and can't be rendered directly by React.
+  Use to_char(col, 'YYYY-MM-DD') AS col to get plain text.; JSON conversion uses
   UTC, so the day can appear shifted in some timezones.
 - **Pool size** — pg's Pool defaults to max 10 connections; Postgres allows 100
   by default. Each app instance has its own pool.
@@ -79,6 +81,15 @@ Format: concept — what it is — why it matters here — gotcha (if any)
   name and opens a terminal by default (-T turns it off for piped input).
 - **psql shortcuts** — \dt, \d <table>, \q (not SQL, no semicolon).
 - git check-ignore -v <file> / git status
+
+## Rendering lists
+- **force-dynamic** — renders the page on every request, so DB data isn't
+  frozen at build time. Build output: ƒ = per request, ○ = pre-built.
+- **result.rows** — pg returns an object; rows is the array you .map over.
+- **key** — unique id so React can tell list items apart.
+- **??** — fallback used only for null or undefined.
+- **Quotes** — backticks around the whole query in JS; single quotes for
+  text inside SQL.
 
 ## Decisions
 - Plain JavaScript first; TypeScript gradually after the MVP.
