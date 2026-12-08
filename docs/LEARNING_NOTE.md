@@ -54,10 +54,9 @@ Format: concept — what it is — why it matters here — gotcha (if any)
   exactly. A misspelled option key is silently ignored.
 - **Server Component** — runs only on the server, so it can query the DB
   directly. The browser never sees DATABASE_URL.
-- **Gotcha:** - **DATE display** — pg turns DATE columns into JS Date objects, which can
+- **DATE display** — pg turns DATE columns into JS Date objects, which can
   shift a day across timezones and can't be rendered directly by React.
-  Use to_char(col, 'YYYY-MM-DD') AS col to get plain text.; JSON conversion uses
-  UTC, so the day can appear shifted in some timezones.
+  Use to_char(col, 'YYYY-MM-DD') AS col to get plain text.
 - **Pool size** — pg's Pool defaults to max 10 connections; Postgres allows 100
   by default. Each app instance has its own pool.
 - **Pool vs Client** — Pool for web apps; Client (one connection) for scripts.
@@ -91,8 +90,29 @@ Format: concept — what it is — why it matters here — gotcha (if any)
 - **Quotes** — backticks around the whole query in JS; single quotes for
   text inside SQL.
 
+## API routes & validation
+- **Route file** — app/api/applications/route.js serves /api/applications.
+  The exported function name (POST) is the HTTP method it handles.
+- **Status codes** — 201 created, 400 bad input, 500 server crashed.
+- **Server-side validation** — anyone can call the route directly, so browser
+  checks are only a convenience.
+- **Guard clauses** — one `if` per rule, return early. Code below can trust
+  what was checked.
+- **!** — "not". Return the error when the value is NOT valid.
+- **Optional field** — `value && !isValid(value)`: check only if sent.
+- **?.** and **|| null** — safe access when a field is missing; save an empty
+  optional field as NULL.
+- **Regex** — describes the shape of text. ^ start, \d digit, {4} four times,
+  $ end. Shape only: 9999-99-99 matches.
+- **RETURNING id** — the INSERT hands back the new row's id in result.rows.
+- **500 after a write** — the row may already be saved. Read the dev server
+  terminal for the error.
+- **curl** — -i show status, -X method, -H header, -d body. Read the error
+  message, not just the status, to know which check failed.
+
 ## Decisions
 - Plain JavaScript first; TypeScript gradually after the MVP.
 - Plain CSS (no Tailwind) to practice rem, em, px, clamp.
+- API routes over Server Actions for writes, to practice HTTP.
 - Cache Components (Next.js caching model) skipped for the MVP; our data must
   be fresh. Revisit after the MVP.
