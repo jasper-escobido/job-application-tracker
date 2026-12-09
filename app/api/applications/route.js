@@ -25,7 +25,7 @@ export async function POST(request) {
         return Response.json({error: "The status is invalid"}, {status: 400});
     }
 
-    const today = new Date().toLocaleDateString('en-CA');
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
 
     if (!isValidDate(data.date_applied)){
         return Response.json({error: 'date applied has wrong date format'}, {status: 400});

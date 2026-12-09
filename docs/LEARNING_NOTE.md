@@ -109,6 +109,11 @@ Format: concept — what it is — why it matters here — gotcha (if any)
   terminal for the error.
 - **curl** — -i show status, -X method, -H header, -d body. Read the error
   message, not just the status, to know which check failed.
+- **trim()** — removes outer spaces, so "   " counts as empty.
+- **rows / rows[0] / rows.length** — all rows / first row / row count.
+- **toISOString()** — Date to UTC text; used to catch dates that roll over.
+- **Time zones** — 'en-CA' sets only the date format. Vercel defaults to UTC,
+  so pass { timeZone: 'Asia/Manila' } to get my "today".
 
 ## Decisions
 - Plain JavaScript first; TypeScript gradually after the MVP.
@@ -116,3 +121,53 @@ Format: concept — what it is — why it matters here — gotcha (if any)
 - API routes over Server Actions for writes, to practice HTTP.
 - Cache Components (Next.js caching model) skipped for the MVP; our data must
   be fresh. Revisit after the MVP.
+
+  ## Forms & client components
+- **'use client'** — marks a file as browser code, so it can hold state and
+  handle events. Applies per file. page.js stays a Server Component.
+- **components/ folder** — a convention: app/ is for routes, components/
+  for reusable UI. Imported with the @/ alias.
+- **Controlled input** — value comes from state, onChange updates state.
+  State is the single source of truth. Start values must not be undefined.
+- **[e.target.name]** — computed key: one handler serves every field. Input
+  `name` must match the route's field names. Gotcha: a typo fails silently.
+- **...form (spread)** — copies the old fields so one changes. State is
+  replaced, never mutated.
+- **Adjust vs replace** — adjusting one field: `prev => ({ ...prev, x })`.
+  Replacing everything (reset): build from the starting object.
+- **onSubmit** — belongs on the <form>, not the button. On a button it never
+  fires and the browser reloads the page.
+- **e.preventDefault()** — stops the default page reload on submit.
+- **fetch vs curl** — fetch(url, { method, headers, body }). `-X` is method,
+  `-H` is headers (plural), `-d` is body. body must be a string:
+  JSON.stringify(obj). Gotcha: unknown option keys are ignored silently.
+- **fetch and errors** — fetch only throws on network failure. A 400 or 500
+  is a normal response: check `response.ok`. response.json() is a Promise too.
+- **Error as state** — a message that changes on screen is state.
+  setError('') at the start of each submit; show with `{error && <p>..</p>}`.
+- **Guard clause in a handler** — `if (!response.ok) { setError(...); return; }`
+  so the success code below only runs on success.
+- **try/catch** — catch handles failures an `if` can't see (server down,
+  non-JSON body). Variables declared with const inside try are not visible
+  outside it, so wrap everything that uses them. Handlers don't return
+  values to anyone: the catch sets state instead.
+- **router.refresh()** — from next/navigation (not next/router, which is the
+  old Pages Router). Re-runs the server component so the list updates.
+- **Ternary in JSX** — `{cond ? A : B}` replaces if/else inside JSX. Put
+  things that always show outside it.
+- **Typos fail silently** — `legth` gives undefined, not an error. When code
+  "does nothing", suspect a misspelled name.
+
+## Hydration & effects
+- **Hydration** — the server renders HTML, then the browser re-runs React
+  over it and expects the same result. A different value (like a date
+  computed in UTC vs Manila) causes a mismatch error.
+- **useEffect(fn, [])** — runs in the browser only, once, after the first
+  render. Use it for browser-only values. Hooks go at the top level of the
+  component, never inside if or other functions.
+- **Order of render** — server and first browser render use date_applied: '';
+  the effect then sets today and React re-renders.
+- **Helper function** — one getToday() used in two places so the logic can't
+  drift apart.
+- **Gotcha:** the route must use the same time zone as the form, or it can
+  reject today's date between 00:00 and 08:00 in Manila.
