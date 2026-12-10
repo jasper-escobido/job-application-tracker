@@ -118,7 +118,8 @@ Format: concept — what it is — why it matters here — gotcha (if any)
 ## Decisions
 - Plain JavaScript first; TypeScript gradually after the MVP.
 - Plain CSS (no Tailwind) to practice rem, em, px, clamp.
-- API routes over Server Actions for writes, to practice HTTP.
+- API routes for writes (add, edit) for HTTP practice; Server Action for
+  delete to compare. Both are public endpoints and need server-side validation.
 - Cache Components (Next.js caching model) skipped for the MVP; our data must
   be fresh. Revisit after the MVP.
 
@@ -171,3 +172,41 @@ Format: concept — what it is — why it matters here — gotcha (if any)
   drift apart.
 - **Gotcha:** the route must use the same time zone as the form, or it can
   reject today's date between 00:00 and 08:00 in Manila.
+
+  ## Server Actions, dynamic routes, reusing a form
+- **Server Action** — an async function in a file marked `'use server'`; a
+  client component calls it like a normal function. No URL, fetch, or status
+  codes. Gotcha: it is still a public endpoint, so validate inside it.
+- **'use server' vs 'use client'** — `'use client'` = renders and reacts in the
+  browser. `'use server'` = functions that run on the server when the browser
+  triggers them. No directive = Server Component (the App Router default).
+- **revalidatePath('/')** — server-side way to say the page is stale so the
+  list re-renders. Does the job of `router.refresh()` from the browser side.
+- **actions.js is a convention** — unlike route.js, the filename isn't special.
+- **Props are one object** — `function X({ id })` destructures it;
+  `function X(props)` uses `props.id`. Same thing. For my own props the name is
+  free but both sides must match; a mismatch gives undefined, no error.
+- **params** — the name is fixed by Next.js. `[id]` in the folder name is the
+  placeholder; `const { id } = await params` (a Promise). The `id` name comes
+  from the folder name.
+- **URL values are strings** — convert with `Number(id)` and guard with
+  `Number.isInteger` BEFORE the query. A guard only protects code below it.
+- **confirm()** — a browser function (not language-level): shows OK/Cancel and
+  returns true/false. Needs a client component.
+- **Link vs <a>** — `Link` from next/link navigates without a full reload.
+- **Reuse a form with an optional prop** — `application` is undefined in add
+  mode, an object in edit mode. Initial state: a ternary. Nullable DB columns
+  come back as null, so use `?? ''` for controlled inputs.
+- **Truthiness gotcha** — `if ([application])` is always true (an array is
+  truthy). The condition is the bare value; `[ ]` belongs only at the end of
+  useEffect.
+- **useEffect guard** — return early in edit mode so the "today" default
+  doesn't overwrite the saved date.
+- **Template literals** — only backticks make `${...}` work; single quotes send
+  the literal text. When a request looks wrong, check DevTools > Network.
+- **UPDATE** — `SET col = $n ... WHERE id = $9`; no WHERE updates every row.
+  Values array order must match $1..$n. Use `result.rowCount` (not rows) to
+  detect "nothing updated" and return 404; 400 is for bad input.
+- **Silent bugs** — a function missing its final `return` gives undefined
+  (falsy); a wrong table name or a typo like `leght` fails quietly or late.
+  Read the curl response and the dev server terminal first.

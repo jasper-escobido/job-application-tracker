@@ -1,5 +1,7 @@
 import pool from '@/lib/db';
 import ApplicationForm from '@/components/ApplicationForm';
+import DeleteButton from '@/components/DeleteButton';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +15,8 @@ export default async function Home() {
               {result.rows.map((data) => (
               <li key={data.id}>
                 {data.company}, {data.role_title}, {data.status}, {data.date_applied}, {data.follow_up_date ?? '-'}
+                <DeleteButton id={data.id}/>
+                <Link href={`/applications/${data.id}/edit`}>Edit</Link>
               </li>
                 ))}
             </ul>

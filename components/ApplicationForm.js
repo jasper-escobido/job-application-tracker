@@ -19,12 +19,27 @@ function getToday() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
 }
 
-export default function ApplicationForm() {
-  const [form, setForm] = useState(emptyForm);
+export default function ApplicationForm({ application }) {
+  const [form, setForm] = useState(application ? {
+      company: application.company,
+      role_title: application.role_title,
+      status: application.status,
+      date_applied: application.date_applied,
+      follow_up_date: application.follow_up_date ?? '',
+      job_link: application.job_link ?? '',
+      job_description: application.job_description ?? '',
+      notes: application.notes ?? '',
+  } : emptyForm);
+
   const [error, setError] = useState('');
   const router = useRouter();
+  const method = application ? 'PUT' : 'POST';
+  const url = application ? `/api/applications/${application.id}` : '/api/applications'
 
   useEffect(() => {
+      if (application) {
+        return;
+      }
      setForm(prev => ({ ...prev, date_applied: getToday() }));
   }, []);
 
@@ -37,13 +52,19 @@ export default function ApplicationForm() {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch('/api/applications' , {method: 'POST', headers: {'Content-Type': 'application/json',}, body: JSON.stringify(form)})
+      const response = await fetch(url , {method: method, headers: {'Content-Type': 'application/json',}, body: JSON.stringify(form)})
       const data = await response.json();
 
       if (!response.ok) {
         setError(data.error);
         return;
       }
+
+      if (application) {
+        router.push('/');
+        return;
+      }
+
       router.refresh();
       setForm({ ...emptyForm, date_applied: getToday() });
     } catch (err) {
@@ -100,7 +121,7 @@ export default function ApplicationForm() {
       </label>
 
       {error && <p>{error}</p>}
-      <button type="submit">Add application</button>
+      <button type="submit">{application ? 'Saved Changes' : 'Add Application'}</button>
     </form>
   );
 }

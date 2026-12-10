@@ -8,8 +8,8 @@ One core loop: add an application -> update its status -> see what needs follow-
 Next.js (App Router), React, JavaScript, plain CSS, PostgreSQL via `pg`
 (plain SQL), manual SQL migrations in db/migrations/, Docker Compose for
 local Postgres.
-Writes use API routes (chosen for HTTP practice). Plan: try a Server Action
-in slice 3 (delete) to compare.
+Writes use API routes (chosen for HTTP practice); delete uses a Server Action
+(slice 3) for comparison.
 UI components live in components/; app/ is for routes.
 
 ## Data model (v1): `applications` table
@@ -21,7 +21,7 @@ job_link, job_description, notes, created_at
 ## MVP slices (build in order, each must work end to end)
 1. Local Postgres + table + list page showing applications (completed)
 2. Add application form (with validation) (completed)
-3. Edit and delete
+3. Edit and delete (completed)
 4. Status changes + overdue follow-up highlight
 5. Filter and sort
 6. Simple stats page
