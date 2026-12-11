@@ -1,6 +1,7 @@
 
 import pool from "@/lib/db";
 const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+import { getToday } from "@/lib/date";
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -25,8 +26,7 @@ export async function POST(request) {
         return Response.json({error: "The status is invalid"}, {status: 400});
     }
 
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
-
+    const today = getToday();
     if (!isValidDate(data.date_applied)){
         return Response.json({error: 'date applied has wrong date format'}, {status: 400});
     }

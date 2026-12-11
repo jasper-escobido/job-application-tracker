@@ -47,3 +47,8 @@ a {
     color-scheme: dark;
   }
 }
+
+.overdue {
+  border-left: 4px solid #d93025;
+  padding-left: 8px;
+}

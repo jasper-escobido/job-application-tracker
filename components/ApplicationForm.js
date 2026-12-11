@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { getToday } from '@/lib/date';
 
 const emptyForm = { 
       company: '',
@@ -14,10 +15,6 @@ const emptyForm = {
       notes: '',
     };
 
-
-function getToday() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
-}
 
 export default function ApplicationForm({ application }) {
   const [form, setForm] = useState(application ? {
@@ -121,7 +118,7 @@ export default function ApplicationForm({ application }) {
       </label>
 
       {error && <p>{error}</p>}
-      <button type="submit">{application ? 'Saved Changes' : 'Add Application'}</button>
+      <button type="submit">{application ? 'Save Changes' : 'Add Application'}</button>
     </form>
   );
 }
