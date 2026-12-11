@@ -1,6 +1,7 @@
 import pool from '@/lib/db';
 import ApplicationForm from '@/components/ApplicationForm';
 import DeleteButton from '@/components/DeleteButton';
+import StatusSelect from '@/components/StatusSelect';
 import Link from 'next/link';
 import { getToday } from '@/lib/date';
 
@@ -22,7 +23,7 @@ export default async function Home() {
               return (
               <li key={data.id} className={isOverdue  ? 'overdue' : '' }>
                 {isOverdue && <strong>Overdue </strong>}
-                {data.company}, {data.role_title}, {data.status}, {data.date_applied}, {data.follow_up_date ?? '-'}
+                {data.company}, {data.role_title}, <StatusSelect id={data.id} status={data.status} />, {data.date_applied}, {data.follow_up_date ?? '-'}
                 <DeleteButton id={data.id}/>
                 <Link href={`/applications/${data.id}/edit`}>Edit</Link>
               </li> 

@@ -22,7 +22,7 @@ job_link, job_description, notes, created_at
 1. Local Postgres + table + list page showing applications (completed)
 2. Add application form (with validation) (completed)
 3. Edit and delete (completed)
-4. Status changes + overdue follow-up highlight
+4. Status changes + overdue follow-up highlight (completed)
 5. Filter and sort
 6. Simple stats page
 7. Auth (adds user_id to applications)

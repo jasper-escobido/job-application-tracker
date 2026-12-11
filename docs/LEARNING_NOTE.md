@@ -210,3 +210,47 @@ Format: concept — what it is — why it matters here — gotcha (if any)
 - **Silent bugs** — a function missing its final `return` gives undefined
   (falsy); a wrong table name or a typo like `leght` fails quietly or late.
   Read the curl response and the dev server terminal first.
+
+  # Learning Note: Status changes and overdue highlight
+**Date:** 2026-12-12
+
+## Core Idea
+- **Derived, not stored:** "overdue" depends on today's date, so it is
+  computed on each render (`follow_up_date && follow_up_date < today &&
+  status !== 'offer' && status !== 'rejected'`), never saved as a status.
+  Each yes/no question is one `&&` piece.
+- **PUT vs PATCH:** PUT replaces the whole record (all fields sent). PATCH
+  changes only the fields sent. A status dropdown only knows the status, so
+  it uses PATCH, with its own validation and `WHERE id`.
+- **Client component with props:** StatusSelect needs no useState or
+  useEffect. The value comes from the `status` prop, and `router.refresh()`
+  brings back the new one from the server.
+
+## The Trap I Hit
+- `status !== 'offer' || 'rejected'` looks like "not offer or rejected", but
+  JS reads `'rejected'` as its own test, and a non-empty string is always
+  true, so every row passed. Both sides of every comparison must be written
+  out: `status !== 'offer' && status !== 'rejected'`.
+- A stray comma in `SET status = $1, WHERE ...` gave a 500. Postgres reports
+  the error at the token AFTER the real mistake, and the details are in the
+  dev server terminal, not in curl.
+
+## Recall Check
+**Q1:** What does `status !== 'offer' || 'rejected'` give when status is
+`'rejected'`?
+
+<details>
+<summary>Reveal Answer</summary>
+`false || 'rejected'` gives `'rejected'`, which counts as true. The row
+passes the check, which is the bug.
+</details>
+
+**Q2:** Why does `PUT` with only `{ "status": "interview" }` fail in this app,
+and what could happen in a looser API?
+
+<details>
+<summary>Reveal Answer</summary>
+Here, validation returns 400 "Company name is missing" before any SQL runs. A
+looser API could treat the missing fields as "no value" and blank them or hit
+a NOT NULL error.
+</details>
