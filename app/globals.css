@@ -52,3 +52,7 @@ a {
   border-left: 4px solid #d93025;
   padding-left: 8px;
 }
+
+option {
+  text-transform: capitalize
+}

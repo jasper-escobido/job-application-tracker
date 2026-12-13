@@ -1,7 +1,6 @@
 import pool from '@/lib/db';
 import { getToday } from '@/lib/date';
-
-const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+import { STATUSES } from '@/lib/statuses';
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

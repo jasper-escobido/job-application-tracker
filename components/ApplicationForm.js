@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getToday } from '@/lib/date';
+import { STATUSES } from '@/lib/statuses';
 
 const emptyForm = { 
       company: '',
@@ -85,10 +86,9 @@ export default function ApplicationForm({ application }) {
       <label>
         Status
         <select name="status" value={form.status} onChange={handleChange}>
-          <option value="applied">Applied</option>
-          <option value="interview">Interview</option>
-          <option value="offer">Offer</option>
-          <option value="rejected">Rejected</option>
+           {STATUSES.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
         </select>
       </label>
 

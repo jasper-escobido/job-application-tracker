@@ -1,6 +1,6 @@
 
 import pool from "@/lib/db";
-const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+import { STATUSES } from "@/lib/statuses";
 import { getToday } from "@/lib/date";
 
 function isValidDate(value) {

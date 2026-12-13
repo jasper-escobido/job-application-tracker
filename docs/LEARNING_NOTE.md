@@ -254,3 +254,37 @@ Here, validation returns 400 "Company name is missing" before any SQL runs. A
 looser API could treat the missing fields as "no value" and blank them or hit
 a NOT NULL error.
 </details>
+
+## Filter & sort (URL as state)
+- **searchParams** — prop name fixed by Next.js; a Promise, so `await` it.
+  Comes from the query string (`params` comes from the folder name). Values
+  are strings, or an array if the key repeats, or undefined.
+- **URL is the source of truth** — a server component can't see browser
+  state. Links change the URL, Next re-runs page.js with new searchParams.
+- **Allowlist** — user picks a key, only my code writes SQL. Status: check
+  with STATUSES.includes (array fails safely). Sort: SORTS object + keys.
+  $1 works for values only, never ORDER BY / column names.
+- **Object.hasOwn(SORTS, x)** — checks only my own keys. `SORTS[x]` is truthy
+  for 'constructor' (inherited), so it is not a safe check.
+- **Build a query from optional pieces** — conditions[] and values[]; push
+  the value FIRST, then `$${values.length}` gives the right number. Collect
+  all conditions, then build WHERE once (`join(' AND ')`).
+  Gotcha: a collecting `if` placed after the WHERE is built is ignored, and
+  the extra value makes Postgres fail (params count mismatch).
+- **Concatenating SQL** — keep the leading space in each piece, or words
+  merge (`applicationsWHERE`). Dropping `ORDER BY` text gave a 500.
+- **buildHref** — URLSearchParams adds a key only when it has a real value.
+  Every link must pass ALL current slots (status, sort, overdue) or it
+  silently resets the one it forgot.
+- **Overdue in SQL** — `follow_up_date < $n AND status NOT IN (...)`. SQL uses
+  `<>`/`NOT IN`/`AND`, not `!==`/`||`. NULL < date is unknown, so rows with
+  no follow-up date drop out.
+- **?overdue=1** — the URL is text, so test `=== '1'`; anything else is off.
+- **Nav outside the ternary** — things that must always show (filter links)
+  go outside `cond ? A : B`, or an empty result hides them.
+- **Shared constant vs function** — export a value that never changes
+  (`export const STATUSES`); use a function when the answer can change
+  (`getToday()`). Keep data files free of JSX.
+- **"X is not defined"** — each file must import its own names. Check:
+  declared here, imported here, or built in. Read which FILE the error names.
+- **Refactor** — change structure, keep behavior; same tests pass = safe.

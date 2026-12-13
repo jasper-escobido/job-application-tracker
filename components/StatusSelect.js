@@ -1,15 +1,14 @@
 'use client';
 
-// imports
 import { useRouter } from "next/navigation";
+import { STATUSES } from "@/lib/statuses";
 
 export default function StatusSelect({ id, status }) {
-  // get the router
+
   const router = useRouter();
 
 
   async function handleChange(e) {
-    // 1. send PATCH with the newly picked status
     try{
         const newStatus = e.target.value;               // what was just picked
 
@@ -34,10 +33,9 @@ export default function StatusSelect({ id, status }) {
 
   return (
     <select value={status} onChange={handleChange} aria-label="Status">
-        <option value="applied">Applied</option>
-        <option value="interview">Interview</option>
-        <option value="offer">Offer</option>
-        <option value="rejected">Rejected</option>
+         {STATUSES.map((s) => (
+        <option key={s} value={s}>{s}</option>
+      ))}
     </select>
   );
 }
