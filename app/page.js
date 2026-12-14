@@ -16,14 +16,13 @@ const SORTS = {
 
 export default async function Home({ searchParams }) {
   const params = await searchParams;
-
   const resultStatus = STATUSES.includes(params.status) ? params.status : null;
   const resultSort = Object.hasOwn(SORTS, params.sort) ? params.sort : 'newest';
 
   function buildHref(status, sort, overdue) {
     const q = new URLSearchParams();
     if (status) q.set('status', status);
-    if (sort !== 'newest') q.set('sort', sort);   // newest is the default, so skip it
+    if (sort !== 'newest') q.set('sort', sort); 
     if (overdue) q.set('overdue', '1');
     const qs = q.toString();
     return qs ? `/?${qs}` : '/';
@@ -31,7 +30,7 @@ export default async function Home({ searchParams }) {
 
   let sql = `SELECT id, company, role_title, status, to_char(date_applied, 'YYYY-MM-DD') as date_applied, to_char(follow_up_date, 'YYYY-MM-DD') as follow_up_date FROM applications`;   // START (copy yours, but stop before ORDER BY)
   const conditions = [];
-  const values = [];                          // empty list: nothing to plug in yet
+  const values = [];                          
   const resultOverdue = params.overdue === '1';
   const today = getToday();
 
@@ -52,7 +51,7 @@ export default async function Home({ searchParams }) {
     sql += ` WHERE ${conditions.join(' AND ')}`;
   }
  
-  sql +=  ` ORDER BY ${SORTS[resultSort]}` ;   // END (note the space at the start)
+  sql +=  ` ORDER BY ${SORTS[resultSort]}` ;   
   const result = await pool.query(sql, values);
 
 
@@ -72,6 +71,10 @@ export default async function Home({ searchParams }) {
             </nav>
 
             <nav> <Link href={buildHref(resultStatus, resultSort, !resultOverdue)}>{resultOverdue ? 'Show All' : 'Overdue Only'}</Link> </nav>
+                   
+            <nav>
+              <Link href="/stats">Stats</Link>
+            </nav>
 
             <strong>Filter by:{resultStatus ? resultStatus : ' All'} | Sorted by: {resultSort} | isOverdue: {resultOverdue ? 'Yes' : 'No'}</strong>
           {result.rows.length === 0 ? <p>{resultStatus ? `No ${resultStatus} applications` : 'No applications yet'}</p> :

@@ -288,3 +288,25 @@ a NOT NULL error.
 - **"X is not defined"** — each file must import its own names. Check:
   declared here, imported here, or built in. Read which FILE the error names.
 - **Refactor** — change structure, keep behavior; same tests pass = safe.
+
+## Stats page (SQL counting)
+- **COUNT(*) vs COUNT(col)** — COUNT(*) counts rows; COUNT(col) skips NULLs.
+  Used for "with a follow-up date" without a WHERE.
+- **GROUP BY** — one result row per distinct value. Without it, the whole
+  table is one bucket and you get one number. Gotcha: a value with no rows
+  never appears, so "rejected: 0" is missing from the result.
+- **bigint** — pg returns COUNT as a string. Use `COUNT(*)::int AS total`
+  so JS gets a real number. AS names the column; the name only has to be
+  unique within one query's result.
+- **Fill the gaps from a fixed list** — loop over STATUSES, then
+  `rows.find((row) => row.status === s)` for the matching row. Compare to
+  the current item (`s`), never to the whole array.
+- **find() returns undefined when nothing matches** — `match?.total ?? 0`.
+  `?.` stops a crash on undefined; `??` supplies the fallback. Showing the
+  whole `match` object crashes React (objects can't render).
+- **One block, many runs** — the code inside .map is written once and runs
+  once per item, with a fresh variable each time (like `isOverdue`).
+- **Same list, two homes** — STATUSES (code) and the CHECK constraint (DB)
+  must be kept in sync by hand. Changing the list means a new migration.
+- **Static paths** — a folder name becomes the URL (app/stats/page.js is
+  /stats); plain links need no buildHref when they carry no state.

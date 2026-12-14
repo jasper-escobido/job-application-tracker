@@ -23,8 +23,8 @@ job_link, job_description, notes, created_at
 2. Add application form (with validation) (completed)
 3. Edit and delete (completed)
 4. Status changes + overdue follow-up highlight (completed)
-5. Filter and sort
-6. Simple stats page
+5. Filter and sort (completed)
+6. Simple stats page (completed)
 7. Auth (adds user_id to applications)
 
 ## Not now

@@ -1,9 +1,9 @@
 # PROGRESS
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-14_
 
 ## Where we are
-Slices 1-5 are done. Next: slice 6 (stats page).
+Slices 1-6 are done. Next: slice 7 (auth).
 
 ## Done and verified (Latest: slice 5)
 - Setup: Next.js 16.4.6 (JavaScript, App Router, plain CSS, ESLint), Postgres 16
@@ -30,7 +30,12 @@ Slices 1-5 are done. Next: slice 6 (stats page).
 - Shared STATUSES in lib/statuses.js, used by page.js, POST, PUT/PATCH and
   both selects.
 - Browser tested: each filter, sort, combinations, bad values.
-- `npm run build` passed after slice 5  (only write this if it did)
+- `npm run build` passed after slice 5 
+- Stats page (app/stats/page.js, Server Component): total applications,
+  applications with a follow-up date, overdue count (same rule as the list,
+  today passed as $1), and per-status counts via GROUP BY. All four statuses
+  always show, with 0 filled in. Numbers checked against psql.
+- Home page links to /stats; /stats links back to /.
 
 ## Known gaps
 - Validation rules are duplicated in POST and PUT (the status list is not)
@@ -45,14 +50,22 @@ Slices 1-5 are done. Next: slice 6 (stats page).
 - Status labels are lowercase in dropdowns and links
 - Browser check of a future date message not done
 - The database may hold test rows
+- Overdue rule now exists three times (list SQL, list JSX, stats SQL), each
+  with a hardcoded ('offer', 'rejected')
+- Adding a status needs a new migration (the CHECK constraint is a separate
+  copy of STATUSES) and a review of the hardcoded overdue lists
+- Stats numbers cover the whole table; they need a user_id filter in slice 7
+- Stats queries run one after another (could run together later)
+- No shared nav bar yet (belongs in app/layout.js with the styling pass)
 
 ## Start / stop routine
 Start: `docker compose up -d`, then `npm run dev` (http://localhost:3000)
 Stop: Ctrl+C for the dev server; `docker compose stop` (data is kept)
 
-## Next (slice 6: stats page)
-1. Decide which numbers are useful
-2. Write each as SQL (COUNT, GROUP BY)
+## Next (slice 7: auth)
+1. Plan first: login method, sessions, which routes to protect
+2. Add user_id to applications (new migration, never edit 001)
+3. Add the user_id filter to every query, including the stats ones
 
 ## Resume prompt (attach SPEC.md, PROGRESS.md, LEARNING_NOTE.md, app/page.js,
 ## components/StatusSelect.js, lib/date.js)
