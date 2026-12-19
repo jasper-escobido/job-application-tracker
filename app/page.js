@@ -2,9 +2,12 @@ import pool from '@/lib/db';
 import ApplicationForm from '@/components/ApplicationForm';
 import DeleteButton from '@/components/DeleteButton';
 import StatusSelect from '@/components/StatusSelect';
+import LogOutButton from '@/components/LogOutButton';
 import Link from 'next/link';
 import { getToday } from '@/lib/date';
 import { STATUSES } from '@/lib/statuses';
+import { getCurrentUser } from '@/lib/session';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +18,8 @@ const SORTS = {
 };
 
 export default async function Home({ searchParams }) {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login');
   const params = await searchParams;
   const resultStatus = STATUSES.includes(params.status) ? params.status : null;
   const resultSort = Object.hasOwn(SORTS, params.sort) ? params.sort : 'newest';
@@ -33,6 +38,8 @@ export default async function Home({ searchParams }) {
   const values = [];                          
   const resultOverdue = params.overdue === '1';
   const today = getToday();
+  values.push(user.id);
+  conditions.push(`user_id = $${values.length}`);
 
   
   if (resultStatus) {
@@ -75,6 +82,11 @@ export default async function Home({ searchParams }) {
             <nav>
               <Link href="/stats">Stats</Link>
             </nav>
+             
+            <nav>
+              <LogOutButton />
+            </nav>
+        
 
             <strong>Filter by:{resultStatus ? resultStatus : ' All'} | Sorted by: {resultSort} | isOverdue: {resultOverdue ? 'Yes' : 'No'}</strong>
           {result.rows.length === 0 ? <p>{resultStatus ? `No ${resultStatus} applications` : 'No applications yet'}</p> :

@@ -25,7 +25,12 @@ job_link, job_description, notes, created_at
 4. Status changes + overdue follow-up highlight (completed)
 5. Filter and sort (completed)
 6. Simple stats page (completed)
-7. Auth (adds user_id to applications)
+7. Auth (completed)
+
+## Auth decisions
+Email + password (bcryptjs, cost 10). Sessions in a `sessions` table; random
+64-char id in an HttpOnly, SameSite=lax cookie, 7-day expiry. `user_id` always
+comes from the session, never the request. Every query filters by user_id.
 
 ## Not now
 Email integration, browser extension, AI features, calendar sync,

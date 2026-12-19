@@ -310,3 +310,25 @@ a NOT NULL error.
   must be kept in sync by hand. Changing the list means a new migration.
 - **Static paths** — a folder name becomes the URL (app/stats/page.js is
   /stats); plain links need no buildHref when they carry no state.
+
+  ## Auth (slice 7)
+- **Authentication vs authorization** — who are you vs what may you touch.
+  Login proves the first; `AND user_id = $n` in every query enforces the second.
+- **user_id from the session, never the request** — otherwise anyone could
+  write into someone else's account.
+- **Password hash** — one-way scramble. bcrypt adds a random salt stored inside
+  the hash, so `compare` re-scrambles the attempt with it. Look up by email
+  only; you can't SELECT by hash.
+- **Sessions** — random id saved in the DB and in an HttpOnly cookie.
+  Logout must delete both the row and the cookie.
+- **Cookie flags** — httpOnly (JS can't read), secure (HTTPS only),
+  sameSite lax (limits cross-site sends).
+- **Same message + same timing** — generic 401, plus a dummy compare, so
+  attackers can't learn which emails exist.
+- **Status codes** — 401 not logged in, 404 not yours (hides existence), 409 duplicate.
+- **Guards inside the function** — top-level code runs once at load, not per request.
+- **Backfill** — add nullable column, fill old rows (UPDATE ... WHERE ... IS NULL),
+  then SET NOT NULL. Postgres refuses if NULLs remain.
+- **ADD vs ALTER COLUMN** — ADD creates a column; ALTER changes an existing one.
+- **Test both effects** — a 404 or 401 only proves the response; check the DB
+  to prove nothing changed.

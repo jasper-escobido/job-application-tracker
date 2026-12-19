@@ -1,11 +1,11 @@
 # PROGRESS
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-20_
 
 ## Where we are
-Slices 1-6 are done. Next: slice 7 (auth).
+Slices 1-7 are done..
 
-## Done and verified (Latest: slice 5)
+## Done and verified (Latest: slice 7)
 - Setup: Next.js 16.4.6 (JavaScript, App Router, plain CSS, ESLint), Postgres 16
   in Docker, migration 001, shared Pool in lib/db.js, `.env` ignored
 - List page (app/page.js): newest first, empty state, Edit and Delete per row
@@ -36,6 +36,17 @@ Slices 1-6 are done. Next: slice 7 (auth).
   today passed as $1), and per-status counts via GROUP BY. All four statuses
   always show, with 0 filled in. Numbers checked against psql.
 - Home page links to /stats; /stats links back to /.
+- Migrations 002 (users, sessions), 003 (applications.user_id + index),
+  004 (user_id NOT NULL, after backfilling old rows to user 1)
+- lib/session.js: createSession, getCurrentUser, deleteSession
+- Routes: /api/auth/signup (auto-login), login, logout, me
+- Pages: /login, /signup (redirect home if logged in); AuthForm.js, LogOutButton.js
+- Login: same 401 message for unknown email and wrong password; dummy hash
+  keeps timing similar
+- All pages, API routes and the delete action check the session and
+  scope by user_id
+- Two-account test passed: browser (list, stats, edit URL, logout, redirects)
+  and curl (PATCH/PUT on another user's row = 404, row unchanged; no cookie = 401)
 
 ## Known gaps
 - Validation rules are duplicated in POST and PUT (the status list is not)
@@ -54,9 +65,15 @@ Slices 1-6 are done. Next: slice 7 (auth).
   with a hardcoded ('offer', 'rejected')
 - Adding a status needs a new migration (the CHECK constraint is a separate
   copy of STATUSES) and a review of the hardcoded overdue lists
-- Stats numbers cover the whole table; they need a user_id filter in slice 7
 - Stats queries run one after another (could run together later)
 - No shared nav bar yet (belongs in app/layout.js with the styling pass)
+- No rate limiting on login/signup (brute force possible)
+- Expired sessions are never deleted from the sessions table
+- Applications routes: request.json() unguarded (invalid JSON gives 500)
+- No "saving" state on ApplicationForm (double submit created a duplicate)
+- Signup says "already registered" (reveals which emails exist)
+- Production still needs: hosted Postgres, DATABASE_URL, check Secure cookie
+- Page title is still "Create Next App"; no shared nav yet
 
 ## Start / stop routine
 Start: `docker compose up -d`, then `npm run dev` (http://localhost:3000)

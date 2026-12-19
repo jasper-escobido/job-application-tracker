@@ -1,6 +1,7 @@
 import pool from '@/lib/db';
 import { getToday } from '@/lib/date';
 import { STATUSES } from '@/lib/statuses';
+import { getCurrentUser } from '@/lib/session';
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -10,6 +11,12 @@ function isValidDate(value) {
 }
 
 export async function PUT(request, { params }) {
+   const user = await getCurrentUser();
+   
+   if (!user) {
+        return Response.json({error: 'User is missing'}, {status: 401});
+    }
+
   const { id } = await params;
   const data = await request.json();
 
@@ -51,8 +58,8 @@ export async function PUT(request, { params }) {
  
   const result = await pool.query(
     `UPDATE applications
-    SET company = $1, role_title = $2, status = $3, date_applied = $4, follow_up_date = $5, job_link = $6, job_description = $7, notes = $8 WHERE id = $9`,
-    [data.company.trim(), data.role_title.trim(), data.status, data.date_applied, data.follow_up_date || null, data.job_link || null, data.job_description || null, data.notes || null, numericId]
+    SET company = $1, role_title = $2, status = $3, date_applied = $4, follow_up_date = $5, job_link = $6, job_description = $7, notes = $8 WHERE id = $9 AND user_id = $10`,
+    [data.company.trim(), data.role_title.trim(), data.status, data.date_applied, data.follow_up_date || null, data.job_link || null, data.job_description || null, data.notes || null, numericId, user.id]
   )
 
   
@@ -65,6 +72,11 @@ export async function PUT(request, { params }) {
 }
 
 export async function PATCH(request, { params }) {
+   const user = await getCurrentUser();
+   
+   if (!user) {
+        return Response.json({error: 'User is missing'}, {status: 401});
+    }
   
   const { id } = await params;
   const data = await request.json();
@@ -84,8 +96,8 @@ export async function PATCH(request, { params }) {
 
   const result = await pool.query(
     `UPDATE applications
-    SET  status = $1 WHERE id = $2`,
-    [data.status, numericId]
+    SET  status = $1 WHERE id = $2 AND user_id = $3`,
+    [data.status, numericId, user.id]
   )
 
  
